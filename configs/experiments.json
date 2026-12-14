@@ -1,0 +1,72 @@
+{
+  "experiments": [
+    {
+      "name": "still",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 0.0, "direction": 0.0, "concentration": 1.0, "linear": false}
+      ]
+    },
+    {
+      "name": "low_1",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 1.0, "direction": 0.0, "concentration": 1.0, "linear": false}
+      ]
+    },
+    {
+      "name": "medium_3",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 3.0, "direction": 0.0, "concentration": 1.0, "linear": false}
+      ]
+    },
+    {
+      "name": "high_6",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 6.0, "direction": 0.0, "concentration": 1.0, "linear": false}
+      ]
+    },
+    {
+      "name": "low_to_high_step",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 1.0, "direction": 0.0, "concentration": 1.0, "linear": false},
+        {"time": 1.5, "speed": 6.0, "direction": 0.0, "concentration": 1.0, "linear": false}
+      ]
+    },
+    {
+      "name": "high_to_low_linear",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 6.0, "direction": 0.0, "concentration": 1.0, "linear": true},
+        {"time": 3.0, "speed": 1.0, "direction": 0.0, "concentration": 1.0, "linear": false}
+      ]
+    },
+    {
+      "name": "direction_step_0_to_180",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 3.0, "direction": 0.0, "concentration": 1.0, "linear": false},
+        {"time": 1.5, "speed": 3.0, "direction": 180.0, "concentration": 1.0, "linear": false}
+      ]
+    },
+    {
+      "name": "concentration_step_at_3",
+      "seed": 42,
+      "seconds": 3.0,
+      "schedule": [
+        {"time": 0.0, "speed": 3.0, "direction": 0.0, "concentration": 0.1, "linear": false},
+        {"time": 1.5, "speed": 3.0, "direction": 0.0, "concentration": 1.0, "linear": false}
+      ]
+    }
+  ]
+}

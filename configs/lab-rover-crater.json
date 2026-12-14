@@ -1,0 +1,14 @@
+{
+  "hz": 48,
+  "scene": "assets/marslab_terrain/crater/terrain.usdc",
+  "scene_anchor_world_m": [47.0, 44.0, 1.8],
+  "camera": {"width": 384, "height": 216, "position": [0.9, -0.774, 1.84], "target": [11, -0.774, 0.74], "hfov": 74, "threshold": 0.24},
+  "dust": {"origin": [0, 0, 0.48], "spread": [6.5, 3.6, 0.38], "lifetime": [0.8, 2.2], "capacity": 420, "diffusion": 0.18, "radius": 0.021, "color": [220, 165, 106], "opacity": 0.70},
+  "rover": {
+    "asset": "third_party/MarsLab-main/assets/robots/perseverance/m2020.usd",
+    "position_xy": [55.7, 31.8],
+    "heading_deg": 125,
+    "clearance_m": 0.10,
+    "overview": {"position": [380, -420, 320], "target": [-190, 180, 45]}
+  }
+}

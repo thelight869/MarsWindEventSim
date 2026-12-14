@@ -1,0 +1,18 @@
+{
+  "experiments": [
+    {
+      "name": "crater_rover_drive",
+      "seed": 42,
+      "seconds": 8,
+      "schedule": [
+        {"time": 0, "speed": 0, "direction": 0, "concentration": 0},
+        {"time": 6, "speed": 3, "direction": 0, "concentration": 0.8}
+      ],
+      "rover_schedule": [
+        {"time": 1.5, "speed": 1.0, "turn": 0},
+        {"time": 3.5, "speed": 1.0, "turn": -12},
+        {"time": 5.25, "speed": 0, "turn": 0}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "hz": 48,
+  "preview_hz": 24,
+  "preview_panel_width": 1152,
+  "save_preview_pngs": true,
+  "warmup_frames": 72,
+  "interactive_controls": [8, 0, 1, 0.013],
+  "scene": "assets/marslab_terrain/crater/terrain.usdc",
+  "scene_anchor_world_m": [47.0, 44.0, 2.043],
+  "camera": {
+    "width": 768, "height": 432,
+    "position": [0.6, -9.4, 0.88], "target": [0.6, -2.8, -0.17],
+    "hfov": 69, "threshold": 0.3, "rtx_antialiasing": 4,
+    "gravel_bounds_m": [-17, 17, -8.6, 21]
+  },
+  "dust": {
+    "origin": [-0.6, -0.9, 0.3], "spread": [10.6, 6.9, 0.1], "capacity": 1080,
+    "radius": 0.013, "color": [220, 165, 106], "opacity": 0.56, "roughness": 0.97
+  },
+  "dynamics": {
+    "air_density_kg_m3": 0.02,
+    "air_viscosity_pa_s": 0.000012,
+    "particle_density_kg_m3": 3000,
+    "diameter_um": [100, 500],
+    "gravity_m_s2": 3.71,
+    "domain_m": [-15, 24, -11, 15],
+    "max_step_s": 0.004166666666666667,
+    "initial_airborne_fraction": 0,
+    "field": {
+      "origin_xy_m": [-7, 0],
+      "decay_length_m": 19,
+      "floor_fraction": 0.34,
+      "shear_length_m": 0.35,
+      "shear_floor_fraction": 0.62,
+      "turbulence_m_s": 0.34,
+      "turbulence_length_m": 2.4,
+      "turbulence_period_s": 1.25,
+      "vortices": [
+        {"center_m": [-3, -5.0, 0.42], "axis": [0.1, 0.55, 1], "radius_m": 1.8, "speed_m_s": 1.1},
+        {"center_m": [4.2, 1.2, 0.4], "axis": [0, -0.4, 1], "radius_m": 1.5, "speed_m_s": -0.8}
+      ]
+    },
+    "entrainment": {
+      "reference_height_m": 0.14,
+      "reference_diameter_um": 220,
+      "threshold_m_s": 3.25,
+      "rate_hz": 2.3,
+      "launch_speed_m_s": 2.9
+    }
+  }
+}

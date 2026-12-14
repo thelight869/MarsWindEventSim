@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+third_party/*
+assets/*.usdz
+datasets/*
+outputs/*
+logs/*
+assets/*.download
+assets/*.browser-download
+assets/jezero_rtx/
+assets/marslab_terrain/

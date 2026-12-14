@@ -1,0 +1,155 @@
+{
+  "experiments": [
+    {
+      "name": "decay_42",
+      "seed": 42,
+      "seconds": 6,
+      "schedule": [
+        {
+          "time": 0, "speed": 6, "direction": 0, "concentration": 0.8
+        },
+        {
+          "time": 2, "speed": 6, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 2.5, "speed": 4.296203, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 3, "speed": 3.172991, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 3.5, "speed": 2.432524, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 4, "speed": 1.944378, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 4.5, "speed": 1.622572, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 5, "speed": 1.410425, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 5.5, "speed": 1.270569, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 6, "speed": 1.17837, "direction": 0, "concentration": 0.8
+        }
+      ]
+    },
+    {
+      "name": "constant_42",
+      "seed": 42,
+      "seconds": 6,
+      "schedule": [
+        {
+          "time": 0, "speed": 6, "direction": 0, "concentration": 0.8
+        }
+      ]
+    },
+    {
+      "name": "still",
+      "seed": 42,
+      "seconds": 6,
+      "schedule": [
+        {
+          "time": 0, "speed": 0, "direction": 0, "concentration": 0.8
+        }
+      ]
+    },
+    {
+      "name": "constant_314",
+      "seed": 314,
+      "seconds": 6,
+      "schedule": [
+        {
+          "time": 0, "speed": 6, "direction": 0, "concentration": 0.8
+        }
+      ]
+    },
+    {
+      "name": "decay_314",
+      "seed": 314,
+      "seconds": 6,
+      "schedule": [
+        {
+          "time": 0, "speed": 6, "direction": 0, "concentration": 0.8
+        },
+        {
+          "time": 2, "speed": 6, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 2.5, "speed": 4.296203, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 3, "speed": 3.172991, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 3.5, "speed": 2.432524, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 4, "speed": 1.944378, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 4.5, "speed": 1.622572, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 5, "speed": 1.410425, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 5.5, "speed": 1.270569, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 6, "speed": 1.17837, "direction": 0, "concentration": 0.8
+        }
+      ]
+    },
+    {
+      "name": "decay_2026",
+      "seed": 2026,
+      "seconds": 6,
+      "schedule": [
+        {
+          "time": 0, "speed": 6, "direction": 0, "concentration": 0.8
+        },
+        {
+          "time": 2, "speed": 6, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 2.5, "speed": 4.296203, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 3, "speed": 3.172991, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 3.5, "speed": 2.432524, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 4, "speed": 1.944378, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 4.5, "speed": 1.622572, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 5, "speed": 1.410425, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 5.5, "speed": 1.270569, "direction": 0, "concentration": 0.8, "linear": true
+        },
+        {
+          "time": 6, "speed": 1.17837, "direction": 0, "concentration": 0.8
+        }
+      ]
+    },
+    {
+      "name": "constant_2026",
+      "seed": 2026,
+      "seconds": 6,
+      "schedule": [
+        {
+          "time": 0, "speed": 6, "direction": 0, "concentration": 0.8
+        }
+      ]
+    }
+  ]
+}

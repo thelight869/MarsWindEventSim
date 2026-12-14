@@ -1,0 +1,16 @@
+{
+  "experiments": [
+    {
+      "name": "ground_to_sky",
+      "seed": 42,
+      "seconds": 10,
+      "schedule": [
+        {"time": 0, "speed": 0, "direction": 0, "concentration": 1},
+        {"time": 0.45, "speed": 0, "direction": 0, "concentration": 1, "linear": true},
+        {"time": 1.45, "speed": 6.8, "direction": 0, "concentration": 1},
+        {"time": 2.75, "speed": 6.8, "direction": 0, "concentration": 1, "linear": true},
+        {"time": 4.35, "speed": 0, "direction": 0, "concentration": 1}
+      ]
+    }
+  ]
+}

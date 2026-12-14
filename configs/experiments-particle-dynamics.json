@@ -1,0 +1,28 @@
+{
+  "experiments": [
+    {
+      "name": "gust_decay_settling",
+      "seed": 42,
+      "seconds": 7,
+      "schedule": [
+        {"time": 0, "speed": 0, "direction": 0, "concentration": 1},
+        {"time": 0.5, "speed": 0, "direction": 0, "concentration": 1, "linear": true},
+        {"time": 1.4, "speed": 8, "direction": 0, "concentration": 1},
+        {"time": 3.1, "speed": 8, "direction": 0, "concentration": 1, "linear": true},
+        {"time": 5.1, "speed": 0, "direction": 0, "concentration": 1}
+      ]
+    },
+    {
+      "name": "empty_bed_control",
+      "seed": 42,
+      "seconds": 7,
+      "schedule": [
+        {"time": 0, "speed": 0, "direction": 0, "concentration": 0},
+        {"time": 0.5, "speed": 0, "direction": 0, "concentration": 0, "linear": true},
+        {"time": 1.4, "speed": 8, "direction": 0, "concentration": 0},
+        {"time": 3.1, "speed": 8, "direction": 0, "concentration": 0, "linear": true},
+        {"time": 5.1, "speed": 0, "direction": 0, "concentration": 0}
+      ]
+    }
+  ]
+}

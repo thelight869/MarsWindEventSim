@@ -1,0 +1,67 @@
+{
+  "hz": 36,
+  "preview_hz": 18,
+  "preview_panel_width": 1152,
+  "save_preview_pngs": true,
+  "warmup_frames": 52,
+  "event_reference_threshold": 0.17,
+  "interactive_controls": [6.8, 0, 1],
+  "rgb_brightness": 1.0,
+  "scene": "assets/marslab_terrain/crater/terrain.usdc",
+  "scene_anchor_world_m": [47.0, 44.0, 2.043],
+  "camera": {
+    "width": 768, "height": 432,
+    "position": [0.6, -9.4, 1.0], "target": [0.6, -2.8, -0.13],
+    "hfov": 69, "threshold": 0.34, "rtx_antialiasing": 4,
+    "gravel_bounds_m": [-17, 17, -8.6, 21],
+    "aerosol": {
+      "sample_divisor": 3, "parcel_sigma_m": [0.58, 0.25, 0.33],
+      "parcel_optical_depth": 0.035, "scatter_rgb": [191, 151, 114],
+      "filaments": {"length_m": 0.24, "width_m": 0.042, "peak_optical_depth": 0.68, "size_contrast": true},
+      "display_exposure": 0.89, "display_saturation": 0.68
+    }
+  },
+  "dust": {
+    "origin": [-1.2, -0.3, 0.3], "spread": [11.2, 7.6, 0.1], "capacity": 720,
+    "radius": 0.013, "color": [185, 152, 121], "opacity": 0.56, "roughness": 0.97
+  },
+  "dynamics": {
+    "air_density_kg_m3": 0.016,
+    "air_viscosity_pa_s": 0.000012,
+    "mean_free_path_m": 0.000007,
+    "particle_density_kg_m3": 2900,
+    "diameter_um": [2, 12],
+    "gravity_m_s2": 3.71,
+    "domain_m": [-18, 34, -11, 16],
+    "max_step_s": 0.006,
+    "initial_airborne_fraction": 0,
+    "field": {
+      "origin_xy_m": [-9, 0],
+      "decay_length_m": 22,
+      "floor_fraction": 0.40,
+      "shear_length_m": 0.30,
+      "shear_floor_fraction": 0.55,
+      "turbulence_m_s": 0.32,
+      "turbulence_length_m": 3.1,
+      "turbulence_period_s": 2.3,
+      "vortices": [
+        {"center_m": [-3, -4.8, 0.45], "axis": [0, 0.75, 1], "radius_m": 2.8, "speed_m_s": 0.74},
+        {"center_m": [5, 1.8, 0.40], "axis": [0, -0.55, 1], "radius_m": 2.6, "speed_m_s": -0.66}
+      ],
+      "thermal_updrafts": [
+        {"center_xy_m": [3.5, -4.9], "radius_m": 3.0, "height_m": 3.0, "speed_m_s": 0.46},
+        {"center_xy_m": [-5.0, 2.3], "radius_m": 3.6, "height_m": 3.5, "speed_m_s": 0.61},
+        {"center_xy_m": [8.3, 4.4], "radius_m": 3.2, "height_m": 2.7, "speed_m_s": 0.33}
+      ]
+    },
+    "entrainment": {
+      "reference_height_m": 0.17,
+      "reference_diameter_um": 7,
+      "size_exponent": 0,
+      "injection_height_m": 0.20,
+      "threshold_m_s": 2.55,
+      "rate_hz": 2.0,
+      "launch_speed_m_s": 0.45
+    }
+  }
+}

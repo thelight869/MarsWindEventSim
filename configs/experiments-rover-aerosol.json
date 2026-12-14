@@ -1,0 +1,21 @@
+{
+  "experiments": [
+    {
+      "name": "rover_crosswind",
+      "seed": 42,
+      "seconds": 10,
+      "schedule": [
+        {"time": 0, "speed": 0, "direction": 0, "concentration": 1, "linear": true},
+        {"time": 2, "speed": 7, "direction": 0, "concentration": 1},
+        {"time": 6.0, "speed": 7, "direction": 0, "concentration": 1, "linear": true},
+        {"time": 8.5, "speed": 0, "direction": 0, "concentration": 1}
+      ],
+      "rover_schedule": [
+        {"time": 0, "speed": 0, "turn": 0},
+        {"time": 4.25, "speed": 0.75, "turn": 0},
+        {"time": 6.25, "speed": 0.45, "turn": 8},
+        {"time": 7.75, "speed": 0, "turn": 0}
+      ]
+    }
+  ]
+}

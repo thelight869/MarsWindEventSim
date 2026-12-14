@@ -1,0 +1,7 @@
+{
+  "hz": 48,
+  "scene": "assets/jezero_rtx/terrain_scene.usdc",
+  "scene_anchor_world_m": [0, 0, 17.85],
+  "camera": {"width": 384, "height": 216, "position": [0, -9, 2.5], "target": [0, 0, 0.65], "hfov": 65, "threshold": 0.24},
+  "dust": {"origin": [-1.9, 0.8, 0.60], "spread": [6.5, 3.6, 0.42], "lifetime": [0.8, 2.2], "capacity": 420, "diffusion": 0.18, "radius": 0.021, "color": [220, 165, 106], "opacity": 0.70}
+}
