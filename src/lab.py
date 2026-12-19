@@ -33,6 +33,12 @@ class Lab:
                      if "dynamics" in config else Dust(config["dust"], seed))
         self.sensor = sensor or ContrastSensor(config["camera"]["threshold"])
         self.step_index = 0
+        self.volume = None
+        if "volume" in config:
+            from .volume import DustVolume
+            self.volume = DustVolume(self.dust, config["volume"])
+        if getattr(renderer, "aerosol", None) is not None:
+            renderer.aerosol.volume = self.volume
 
     @property
     def dynamics(self):
@@ -64,6 +70,8 @@ class Lab:
         if hasattr(self.renderer, "advance"):
             self.renderer.advance(dt)
         particles = self.dust.step(dt, *wind)
+        if self.volume is not None:
+            self.volume.step(dt, *wind)
         self.particles = particles
         rgb = self._render(particles)
         linear = getattr(self.renderer, "linear_rgb", None)
@@ -220,6 +228,11 @@ def batch(config, experiments, output, renderer_factory, backend, sensor_factory
             lab = Lab(config, renderer, experiment["seed"],
                       None if sensor_factory is None else sensor_factory(config["camera"]))
             recording = Recording(output / name, config, experiment, backend)
+            log_luminance_path = None
+            if config.get("save_log_luminance_frames"):
+                log_luminance_path = recording.path / "log_luminance_frames"
+                log_luminance_path.mkdir()
+                luminance_weights = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
             reference_threshold = config.get("event_reference_threshold")
             reference = None if reference_threshold is None else (
                 sensor_factory({**config["camera"], "threshold": reference_threshold})
@@ -232,6 +245,8 @@ def batch(config, experiments, output, renderer_factory, backend, sensor_factory
                 commands = sorted(experiment.get("rover_schedule", []), key=lambda entry: entry["time"],
                                   reverse=True)
             lab.warm_up(config.get("warmup_frames", 0), wind_at(experiment["schedule"], 0))
+            if config["camera"].get("cache_static_background"):
+                renderer.freeze_static_background()
             for index in range(samples):
                 time = index / config["hz"]
                 wind = wind_at(experiment["schedule"], time)
@@ -239,6 +254,10 @@ def batch(config, experiments, output, renderer_factory, backend, sensor_factory
                     command = next((entry for entry in commands if time >= entry["time"]), None)
                     rover.command(*(command["speed"], command["turn"]) if command else (0, 0))
                 result = lab.step(wind)
+                if log_luminance_path is not None:
+                    hdr = renderer.linear_rgb
+                    luminance = np.log(hdr @ luminance_weights + np.float32(1e-5))
+                    np.save(log_luminance_path / f"{result[0]:012d}.npy", luminance)
                 if reference is not None:
                     timestamp, rgb, events, _ = result
                     hdr = getattr(renderer, "linear_rgb", None)
@@ -246,6 +265,14 @@ def batch(config, experiments, output, renderer_factory, backend, sensor_factory
                     threshold_rows.append((timestamp, len(reference_events), len(events)))
                 pose = renderer.rover_pose() if rover is not None else None
                 mounted = rover is not None and getattr(renderer, "aerosol", None) is not None
+                if config.get("save_optical_depth"):
+                    dest = recording.path / "optical_depth"
+                    dest.mkdir(exist_ok=True)
+                    np.save(dest / f"{index:06d}.npy", renderer.aerosol.tau.astype(np.float16))
+                    if index == 0 and getattr(renderer, "_background_frozen", False):
+                        rgb0, hdr0, depth0 = renderer._static_background
+                        np.savez(recording.path / "background.npz", rgb=rgb0, hdr=hdr0, depth=depth0,
+                                 eye=renderer.aerosol.eye, basis=renderer.aerosol.basis)
                 recording.add(result, wind, config["dust"]["radius"], pose=pose,
                               chase_rgb=renderer.chase_rgb if rover is not None else None, dynamics=lab.dynamics,
                               camera_pose=renderer.camera_pose() if mounted else None)

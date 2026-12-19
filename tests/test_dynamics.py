@@ -65,6 +65,17 @@ class SpatialWindDirectionTests(unittest.TestCase):
                        direction=30.0)
         np.testing.assert_array_equal(early, late)
 
+    def test_gust_boost_decays_with_height_and_return_current_is_broader(self):
+        front = {
+            "center_xy_m": [0, 0], "along_sigma_m": 2, "speed_boost_m_s": 8,
+            "updraft_m_s": 2, "speed_height_m": 2, "return_flow_width_factor": 2,
+        }
+        points = [[0, 0, 0.25], [0, 0, 4], [2, 0, 1], [-4, 0, 1]]
+        wind = wind_of({"gust_fronts": [front]}, points, speed=7)
+        self.assertGreater(wind[0, 0], wind[1, 0])
+        self.assertGreater(wind[2, 2], 0)
+        self.assertAlmostEqual(wind[3, 2], -0.5 * wind[2, 2])
+
 
 class SpatialWindDecayTests(unittest.TestCase):
     def test_decay_follows_the_rotated_wind_direction(self):

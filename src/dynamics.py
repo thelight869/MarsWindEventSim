@@ -22,6 +22,8 @@ class SpatialWind:
         self.floor = _parameter(config, "floor_fraction", 0, upper=1)
         self.shear = _parameter(config, "shear_length_m", 0)
         self.shear_floor = _parameter(config, "shear_floor_fraction", 0, upper=1)
+        self.eddy_current = _vector(config.get("eddy_current_xy_m_s", [0, 0]), "eddy current", 2)
+        self.advection = _parameter(config, "eddy_advection_fraction", 0, upper=1)
         self.gust = _parameter(config, "turbulence_m_s", 0)
         aloft = config.get("aloft_wind", {})
         self.aloft_speed = _parameter(aloft, "speed_m_s", 0)
@@ -31,6 +33,26 @@ class SpatialWind:
         self.thermal_multiplier = 1.0
         self.vortices = []
         self.thermals = []
+        self.obstacles = []
+        self.gust_fronts = []
+        for front in config.get("gust_fronts", []):
+            center = _vector(front["center_xy_m"], "center_xy_m", 2)
+            travel = _parameter(front, "travel_speed_m_s", 6)
+            width = _parameter(front, "along_sigma_m", 3, positive=True)
+            span = _parameter(front, "cross_sigma_m", 8, positive=True)
+            boost = _parameter(front, "speed_boost_m_s", 8)
+            rise = _parameter(front, "updraft_m_s", 1.5)
+            depth = _parameter(front, "height_m", 5, positive=True)
+            return_width = _parameter(front, "return_flow_width_factor", 1, lower=1)
+            speed_height = _parameter(front, "speed_height_m", 0)
+            self.gust_fronts.append((center, travel, width, span, boost, rise, depth, return_width, speed_height))
+        for obstacle in config.get("obstacles", []):
+            center = _vector(obstacle["center_xy_m"], "center_xy_m", 2)
+            radius = _parameter(obstacle, "radius_m", 0.5, positive=True)
+            depth = _parameter(obstacle, "wake_length_m", 4 * radius, positive=True)
+            deficit = _parameter(obstacle, "wake_deficit", 0.55, upper=1)
+            mixing = _parameter(obstacle, "wake_mixing", 0, upper=1)
+            self.obstacles.append((center, radius, depth, deficit, mixing))
         for thermal in config.get("thermal_updrafts", []):
             center = _vector(thermal["center_xy_m"], "center_xy_m", 2)
             radius = _parameter(thermal, "radius_m", 2, positive=True)
@@ -61,8 +83,26 @@ class SpatialWind:
         points = np.asarray(positions, dtype=float)
         angle = math.radians(direction)
         heading = np.array([math.cos(angle), math.sin(angle)])
+        side = np.array([-heading[1], heading[0]])
         height = np.maximum(points[:, 2] - ground, 0)
         scale = np.full(len(points), speed, dtype=float)
+        front_updraft = np.zeros(len(points))
+        # Finite, advecting non-vortical gust fronts, representing the
+        # passage of a convective outflow. Amplitudes are prescribed.
+        for center, travel, width, span, boost, rise, depth, return_width, speed_height in self.gust_fronts:
+            offset = points[:, :2] - center
+            along = (offset @ heading - travel * time) / width
+            across = offset @ side / span
+            cross_envelope = np.exp(-0.5 * across**2)
+            speed_envelope = np.exp(-0.5 * (height / speed_height)**2) if speed_height else 1
+            scale += boost * np.exp(-0.5 * along**2) * cross_envelope * speed_envelope
+            # A broader return current spreads the compensating descent
+            # over a longer distance while preserving its integrated strength.
+            vertical_width = np.where(along < 0, return_width, 1.0)
+            vertical_offset = along / vertical_width
+            vertical = rise / vertical_width * vertical_offset * np.exp(0.5 - 0.5 * vertical_offset**2)
+            front_updraft += (vertical * cross_envelope * np.exp(-0.5 * (height / depth)**2)
+                              * -np.expm1(-height / 0.12))
         if self.length:
             along = np.maximum((points[:, :2] - self.origin) @ heading, 0)
             scale *= self.floor + (1 - self.floor) * np.exp(-along / self.length)
@@ -73,16 +113,50 @@ class SpatialWind:
             scale += self.aloft_multiplier * self.aloft_speed * (blend**2 * (3 - 2 * blend))
         wind = np.zeros_like(points)
         wind[:, :2] = scale[:, None] * heading
+        wind[:, 2] = front_updraft
+        # A hemispherical obstacle gives a first approximation to flow around
+        # a surface boulder. Its inviscid exterior is augmented by a prescribed
+        # downstream velocity deficit; this is a kinematic model, not CFD.
+        for center, radius, wake_length, deficit, mixing in self.obstacles:
+            offset = np.column_stack((points[:, :2] - center, height))
+            radial = np.linalg.norm(offset, axis=1)
+            direction_vector = offset / np.maximum(radial[:, None], 1e-9)
+            coupling = (radius / np.maximum(radial, radius))**3
+            along = offset[:, :2] @ heading
+            projection = direction_vector[:, :2] @ heading
+            correction = np.column_stack((np.broadcast_to(heading, (len(points), 2)),
+                                           np.zeros(len(points))))
+            correction = (correction - 3 * projection[:, None] * direction_vector) * 0.5
+            wind += scale[:, None] * coupling[:, None] * correction
+            lateral2 = np.maximum(np.sum(offset**2, axis=1) - along**2, 0)
+            downstream = np.maximum(along - radius, 0)
+            width = radius + 0.20 * downstream
+            wake = deficit * np.exp(-downstream / wake_length - lateral2 / (2 * width**2))
+            wake *= along > radius
+            wind[:, :2] -= (scale * wake)[:, None] * heading
+            # Entrain adjacent flow into the velocity-deficit region. The
+            # mixing term decays with the wake and acts outside the solid.
+            lateral = offset[:, :2] @ side
+            transition = -np.expm1(-downstream / radius)
+            transverse = -scale * mixing * wake * transition * lateral / width
+            wind[:, :2] += transverse[:, None] * side
         for center, axis, radius, strength in self.vortices:
             rel = (points - center) / radius
             wind += (strength * np.exp(0.5 - np.sum(rel**2, axis=1) / 2))[:, None] * np.cross(axis, rel)
         if self.gust:
-            wind += np.sin(points @ self.waves + time * self.omega + self.phase) @ self.amplitudes
+            phase = points @ self.waves + time * self.omega + self.phase
+            if self.advection:
+                # Frozen eddies transported by a fixed reference current.
+                phase -= time * self.advection * self.eddy_current @ self.waves[:2]
+            wind += np.sin(phase) @ self.amplitudes
         if self.thermals and self.thermal_multiplier:
             for center, radius, depth, strength in self.thermals:
                 radial = np.sum(((points[:, :2] - center) / radius)**2, axis=1)
                 rise = -np.expm1(-height / 0.15)
                 wind[:, 2] += self.thermal_multiplier * strength * rise * np.exp(-(radial + (height / depth)**2) / 2)
+        for center, radius, _, _, _ in self.obstacles:
+            inside = np.sum((points[:, :2] - center)**2, axis=1) + height**2 < radius**2
+            wind[inside] = 0
         return wind
 
 
@@ -137,6 +211,21 @@ class ParticleDynamics:
         self.lift_size_exponent = _parameter(lift, "size_exponent", 0.5)
         self.injection_height = _parameter(lift, "injection_height_m", 0)
         self.initial_fraction = _parameter(cfg, "initial_airborne_fraction", 0, upper=1)
+        inflow = cfg.get("background_inflow", {})
+        self.ribbon = _parameter(inflow, "ribbon_fraction", 0, upper=1)
+        self.ribbon_y = _vector(inflow.get("ribbon_y_m", [lower[1], upper[1]]), "ribbon bounds", 2)
+        if not lower[1] <= self.ribbon_y[0] < self.ribbon_y[1] <= upper[1]:
+            raise ValueError("Suspended dust ribbon outside domain")
+        self.open_reservoir = inflow.get("replace_deposition", False)
+        self.inflow_fraction = _parameter(inflow, "fraction", 0, upper=1)
+        self.seed_background_domain = inflow.get("initialize_across_domain", False)
+        self.inflow_heights = _vector(inflow.get("height_range_m", [0.3, 3.0]),
+                                      "inflow height range", 2)
+        self.inflow_strip = _parameter(inflow, "boundary_strip_m", 0.15, positive=True)
+        if self.inflow_fraction and (self.inflow_heights[0] <= 0
+                or self.inflow_heights[1] < self.inflow_heights[0]
+                or self.inflow_strip >= np.min(upper - lower)):
+            raise ValueError("Invalid suspended dust inflow bounds")
         self.loft_height = _parameter(cfg, "loft_height_m", 0)
         self.split = math.sqrt(lo * hi) * 1e-6
         self.diameter = np.exp(self.rng.uniform(np.log(lo * 1e-6), np.log(hi * 1e-6), self.capacity))
@@ -164,6 +253,33 @@ class ParticleDynamics:
         self.position[indices, 2] = self._ground(xy) + self.diameter[indices] / 2
         self.velocity[indices] = 0
         self.airborne[indices] = False
+
+    def _feed_ribbon(self, xy, direction):
+        # Finite crosswind extent of a second upstream dust supply.
+        if self.ribbon and abs(math.cos(math.radians(direction))) > .707107:
+            selected = self.rng.random(len(xy)) < self.ribbon
+            xy[selected, 1] = self.rng.uniform(*self.ribbon_y, selected.sum())
+
+    def _replenish_outflow(self, indices, speed, direction):
+        """Replace departing representative parcels at the upwind boundary or bed."""
+        background = indices < round(self.capacity * self.inflow_fraction)
+        self._place_on_source(indices[~background])
+        incoming = indices[background]
+        if not len(incoming):
+            return
+        angle = math.radians(direction)
+        heading = np.array([math.cos(angle), math.sin(angle)])
+        axis = int(np.argmax(np.abs(heading)))
+        lower, upper = self.domain[::2], self.domain[1::2]
+        xy = self.rng.uniform(lower, upper, (len(incoming), 2))
+        self._feed_ribbon(xy, direction)
+        distance = self.rng.uniform(0, self.inflow_strip, len(incoming))
+        xy[:, axis] = lower[axis] + distance if heading[axis] >= 0 else upper[axis] - distance
+        ground = self._ground(xy)
+        heights = self.rng.uniform(*self.inflow_heights, len(incoming))
+        self.position[incoming] = np.column_stack((xy, ground + heights))
+        self.velocity[incoming] = self.field.sample(self.position[incoming], self.time, speed, direction, ground)
+        self.airborne[incoming] = True
 
     def _advance(self, dt, speed, direction):
         bed = np.flatnonzero(~self.airborne[:self.count])
@@ -201,6 +317,17 @@ class ParticleDynamics:
             position[:, 2] -= self.gravity * dt**2 * gravity_position
         else:
             position += (velocity + next_velocity) * (dt / 2)
+        # Resolve particle contact with the same hemispherical solid proxy
+        # used by the local wind field. Remove the inward normal velocity.
+        for center, radius, _, _, _ in self.field.obstacles:
+            ground = self._ground(position)
+            offset = np.column_stack((position[:, :2] - center, position[:, 2] - ground))
+            radial = np.linalg.norm(offset, axis=1)
+            hit = (radial < radius) & (radial > 1e-9)
+            normal = offset[hit] / radial[hit, None]
+            position[hit] += (radius - radial[hit] + 1e-6)[:, None] * normal
+            inward = np.minimum(np.sum(next_velocity[hit] * normal, axis=1), 0)
+            next_velocity[hit] -= inward[:, None] * normal
         low = self.domain[::2]
         high = self.domain[1::2]
         outside = np.any((position[:, :2] < low) | (position[:, :2] > high), axis=1)
@@ -211,10 +338,15 @@ class ParticleDynamics:
         self.position[air] = position
         self.velocity[air] = next_velocity
         self.airborne[air[contact]] = False
+        outflow_count = np.count_nonzero(outside)
+        if self.open_reservoir:
+            # A deposited parcel leaves the suspended population. A fresh
+            # parcel enters from upstream, never at the point of contact.
+            outside |= contact & (air < round(self.capacity * self.inflow_fraction))
         if np.any(outside):
-            self._place_on_source(air[outside])
+            self._replenish_outflow(air[outside], speed, direction)
         self.time += dt
-        return np.array([len(lifted), np.count_nonzero(contact), np.count_nonzero(outside)])
+        return np.array([len(lifted), np.count_nonzero(contact), outflow_count])
 
     def step(self, dt, speed, direction, concentration):
         if not all(map(math.isfinite, (dt, speed, direction, concentration))) or dt < 0 or speed < 0:
@@ -225,9 +357,19 @@ class ParticleDynamics:
         self.count = target
         if self.first:
             size = round(target * self.initial_fraction)
+            background = min(target, round(self.capacity * self.inflow_fraction)) if self.seed_background_domain else 0
+            size = max(size, background)
+            if background:
+                xy = self.rng.uniform(self.domain[::2], self.domain[1::2], (background, 2))
+                self._feed_ribbon(xy, direction)
+                ground = self._ground(xy)
+                height = self.rng.uniform(*self.inflow_heights, background)
+                self.position[:background] = np.column_stack((xy, ground + height))
+                self.velocity[:background] = self.field.sample(
+                    self.position[:background], self.time, speed, direction, ground)
             self.airborne[:size] = True
             heights = self.origin[2] + self.rng.uniform(-1, 1, size) * self.spread[2]
-            self.position[:size, 2] += np.maximum(heights, 1e-6)
+            self.position[background:size, 2] += np.maximum(heights[background:], 1e-6)
             self.first = False
         changes = np.zeros(3, dtype=int)
         steps = math.ceil(dt / self.max_step)

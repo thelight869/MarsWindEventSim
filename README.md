@@ -2,6 +2,22 @@
 
 A virtual Mars windblown-dust laboratory for synchronized RGB and event-camera data. Run fixed-camera experiments, drive a Perseverance rover through a simulated dust field, or record datasets with camera poses and wind settings.
 
+## V8.3 continuous 3D dust
+
+The fixed camera observes a moving dust front and individual particles. A finite-volume grid transports extinction through the wind field with diffusion, settling and obstacle masking. Both RGB and EVIS use the same depth-clipped optical thickness.
+
+Prepare Isaac Sim, EVIS and the MarsLab crater terrain as described below. From the repository root in PowerShell, run:
+
+```powershell
+./scripts/start-isaac.ps1 -Config configs/volume83.json -Experiments configs/volume8-run.json -Batch outputs/volume83
+```
+
+The preset records seven simulated seconds at 30 Hz (211 samples including time zero). For optional video export, install OpenCV and imageio-ffmpeg in the preview environment and run `python export8.py volume83`. The output includes RGB/events, optical depth and per-frame contrast diagnostics. The analysis regions assume this camera pose.
+
+Run `python -m unittest discover -s tests` for regression tests. Run `python volume_check.py` for the two-resolution transport check and `python volume_probes.py` for the three-seed V8.2 flat-domain probe experiment. These diagnostic scripts use relative extinction units. The front shape and scattering color are prescribed. Grid convergence near the front and event continuity remain open validation issues.
+
+The included [Boulder 01](https://polyhaven.com/a/boulder_01) model and textures by Rico Cilliers are CC0. The dark diffuse map is a modified texture.
+
 ## Quick start: CPU preview
 
 From the repository root on Windows, using PowerShell 7 and Python 3.13:

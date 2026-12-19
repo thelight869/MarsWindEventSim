@@ -33,6 +33,7 @@ class AerosolOptics:
         self.tint = srgb_to_linear(np.asarray(config["scatter_rgb"], dtype=np.uint8))
         self.exposure = float(config.get("display_exposure", 1))
         self.saturation = float(config.get("display_saturation", 1))
+        self.volume = None
         self.radiance = None
         self.sky_background = None
         self.sky_colors = None
@@ -114,6 +115,12 @@ class AerosolOptics:
             tau[y0:y1, x0:x1] += scale * front * density
         if self.factor > 1:
             tau = np.asarray(Image.fromarray(tau).resize((self.width, self.height), Image.Resampling.BILINEAR))
+        if self.volume is not None:
+            volume = self.volume
+            tau = (1-volume.weight)*tau + volume.weight*volume.integrate(self, depth)
+            self.sky_diagnostics.update(volume_mass=float(volume.c.sum(dtype=float)*volume.h**3),
+                                        volume_in=volume.added, volume_out=volume.lost)
+        self.tau = tau
         return -np.expm1(-tau)
 
     def composite(self, rgb, hdr, depth, particles, scales, velocities=None):
@@ -128,14 +135,15 @@ class AerosolOptics:
         if self.sky_mask is not None and np.any(self.sky_mask):
             display[self.sky_mask] = self.sky_background[self.sky_mask]
             hdr[self.sky_mask] = self.sky_background[self.sky_mask] * self.radiance_scale
-        if len(particles):
+        if (len(particles) or self.volume is not None):
             alpha = self.opacity(particles, scales, depth, velocities)[..., None]
             hdr = hdr + (self.radiance - hdr) * alpha
             display = display + (self.tint - display) * alpha
         if self.sky_mask is not None:
-            sky_alpha = alpha[..., 0][self.sky_mask] if len(particles) and np.any(self.sky_mask) else np.zeros(1)
-            self.sky_diagnostics = {"sky_pixel_fraction": float(self.sky_mask.mean()),
-                                    "sky_dust_fraction": float(np.mean(sky_alpha >= 0.025))}
+            sky_alpha = alpha[..., 0][self.sky_mask] if (len(particles) or self.volume is not None) and np.any(self.sky_mask) else np.zeros(1)
+            self.sky_diagnostics = {**self.sky_diagnostics, "sky_pixel_fraction": float(self.sky_mask.mean()),
+                                    "sky_dust_fraction": float(np.mean(sky_alpha >= 0.025)),
+                                    "sky_mean_opacity": float(np.mean(sky_alpha))}
         gray = display @ np.asarray([0.2126, 0.7152, 0.0722], dtype=np.float32)
         display = (gray[..., None] + self.saturation * (display - gray[..., None])) * self.exposure
         return linear_to_rgb(display), np.ascontiguousarray(hdr, dtype=np.float32)

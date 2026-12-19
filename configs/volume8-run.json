@@ -1,0 +1,17 @@
+{
+  "experiments": [
+    {
+      "name": "gust_front",
+      "seconds": 7,
+      "seed": 42,
+      "schedule": [
+        {
+          "time": 0,
+          "speed": 6.8,
+          "direction": 180,
+          "concentration": 1
+        }
+      ]
+    }
+  ]
+}

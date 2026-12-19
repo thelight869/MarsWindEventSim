@@ -44,6 +44,8 @@ class IsaacScene:
         self.chase = None
         self.chase_rgb = None
         self.chase_annotator = None
+        self._static_background = None
+        self._background_frozen = False
         self.anchor = np.array(anchor, dtype=float)
 
         self.root = "/MarsWindLab"
@@ -92,6 +94,11 @@ class IsaacScene:
 
                 add_gravel(self.stage, self.root + "/Gravel", self.ground_height,
                            camera_config["gravel_bounds_m"], seed=29)
+            if camera_config.get("basalt_rocks"):
+                from .surface_detail import add_basalt
+
+                add_basalt(self.stage, self.root + "/Basalt", self.ground_height,
+                           camera_config["basalt_rocks"])
         self.camera = UsdGeom.Camera.Define(self.stage, camera_path)
         self.overview = UsdGeom.Camera.Define(self.stage, self.root + "/Overview")
         self.camera_transform = self._camera(self.camera, camera_config)
@@ -199,6 +206,11 @@ class IsaacScene:
         self.velocities = velocities
 
     def render(self, particles, dust):
+        if self._background_frozen:
+            rgb, hdr, depth = self._static_background
+            display, self.linear_rgb = self.aerosol.composite(
+                rgb, hdr.copy(), depth, particles, self.scales, self.velocities)
+            return display
         properties = dust["radius"], tuple(dust["color"]), dust["opacity"], dust.get("roughness")
         if self._dust_properties != properties:
             radius, rgb, opacity, roughness = properties
@@ -245,9 +257,17 @@ class IsaacScene:
                 xyz, basis = self.camera_world_view()
                 self.aerosol.set_view(xyz - self.anchor, basis)
             scales = self.scales if self.scales is not None else np.ones(len(particles))
+            if self.config.get("cache_static_background") and self.rover is None:
+                self._static_background = (display.copy(), self.linear_rgb.copy(), depth.reshape(required).copy())
             display, self.linear_rgb = self.aerosol.composite(display, self.linear_rgb, depth.reshape(required),
                                                             particles, scales, self.velocities)
         return display
+
+    def freeze_static_background(self):
+        if self.config.get("cache_static_background"):
+            if self.rover is not None or self._static_background is None:
+                raise RuntimeError("A fixed, warmed-up aerosol camera is required for static scene caching")
+            self._background_frozen = True
 
     def close(self):
         if self.chase_annotator is not None:

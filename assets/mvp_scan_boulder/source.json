@@ -1,0 +1,45 @@
+{
+  "asset": "boulder_01",
+  "author": "Rico Cilliers",
+  "license": "CC0",
+  "source": "https://polyhaven.com/a/boulder_01",
+  "files": {
+    "boulder_01_2k.usdc": {
+      "include": {
+        "textures/boulder_01_nor_gl_2k.exr": {
+          "size": 9451901,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/2k/boulder_01/boulder_01_nor_gl_2k.exr",
+          "md5": "42b8a522a3418fac8bb9de32f5266867"
+        },
+        "textures/boulder_01_diff_2k.jpg": {
+          "size": 3672483,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_diff_2k.jpg",
+          "md5": "63571077317c9a2d1db95894e0268a07"
+        },
+        "textures/boulder_01_rough_2k.exr": {
+          "size": 1767701,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/2k/boulder_01/boulder_01_rough_2k.exr",
+          "md5": "ec8605524663b1933c4bf98169e92850"
+        }
+      },
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/usd/2k/boulder_01/boulder_01_2k.usdc",
+      "size": 4681606,
+      "md5": "4518547f0bf3957b70611dc07bc7ed6a"
+    },
+    "textures/boulder_01_nor_gl_2k.exr": {
+      "size": 9451901,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/2k/boulder_01/boulder_01_nor_gl_2k.exr",
+      "md5": "42b8a522a3418fac8bb9de32f5266867"
+    },
+    "textures/boulder_01_diff_2k.jpg": {
+      "size": 3672483,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_diff_2k.jpg",
+      "md5": "63571077317c9a2d1db95894e0268a07"
+    },
+    "textures/boulder_01_rough_2k.exr": {
+      "size": 1767701,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/2k/boulder_01/boulder_01_rough_2k.exr",
+      "md5": "ec8605524663b1933c4bf98169e92850"
+    }
+  }
+}
