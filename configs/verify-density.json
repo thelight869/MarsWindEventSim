@@ -1,0 +1,1 @@
+{"experiments": [{"name": "seed17", "seconds": 7, "seed": 17, "schedule": [{"time": 0, "speed": 6.8, "direction": 180, "concentration": 1}]}, {"name": "seed83", "seconds": 7, "seed": 83, "schedule": [{"time": 0, "speed": 6.8, "direction": 180, "concentration": 1}]}]}

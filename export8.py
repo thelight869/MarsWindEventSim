@@ -4,11 +4,12 @@ import sys
 import numpy as np
 from PIL import Image,ImageDraw
 import imageio_ffmpeg as ff
+
 import cv2 as cv
 
-def analyse(name):
+def analyse(name,d=None):
     base=Path('outputs')/name
-    d=base/'gust_front'
+    if d is None: d=base/'gust_front'
     v=ff.write_frames(str(base/'rgb-events.mp4'),(1280,392),fps=30,codec='libx264',quality=8,macro_block_size=1)
     v.send(None)
     frames=[]

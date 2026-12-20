@@ -1,0 +1,10 @@
+{
+  "input": "outputs/volume97fine/gust_front",
+  "mode": "HDR replay",
+  "sha256": {
+    "outputs/volume97fine/rgb-events.mp4": "af1ab9901b58df14fd24b33a235e87bcad92ed2c50c4d349c615f07ed880f195",
+    "benchmark_dust.py": "1fefb5f083d0927f0519cd693f6c686c418f0ab786a8ceadd1f773933931abcf",
+    "docs/storm-reference/benchmarks/limits.csv": "f8ed229e58cad65426ed69a11b272da71686ed2159ca6aa97c0f38ee5a8f9461",
+    "docs/storm-reference/phase-frames.csv": "b3b27753f8a41c43716a2f15273cf0cd97afcf5a38d80a838f0f640cdb524f68"
+  }
+}

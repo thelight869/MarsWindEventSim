@@ -1,0 +1,7 @@
+channel,level,passed,bin0,bin1,bin2,bin3,bin4,bin5,bin6,bin7,bin8,bin9
+tau,0.02,True,81,80,79,78,76,73,69,64,60,49
+tau,0.04,True,82,82,81,80,78,75,71,66,62,52
+tau,0.08,True,84,84,83,82,80,76,73,69,66,55
+brightness,2,True,82,82,81,80,78,75,71,66,62,52
+brightness,4,True,84,84,83,82,80,76,73,69,65,55
+brightness,8,True,86,86,85,84,82,78,75,72,69,59

@@ -1,0 +1,259 @@
+{
+  "hz": 30,
+  "preview_hz": 30,
+  "preview_panel_width": 640,
+  "save_preview_pngs": true,
+  "warmup_frames": 3,
+  "interactive_controls": [
+    6.8,
+    0,
+    1
+  ],
+  "rgb_brightness": 1.0,
+  "scene": "assets/marslab_terrain/crater/terrain.usdc",
+  "scene_anchor_world_m": [
+    -240,
+    -949,
+    322.6191968
+  ],
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "position": [
+      0,
+      -5.3,
+      1.45
+    ],
+    "target": [
+      0,
+      3.0,
+      1.35
+    ],
+    "hfov": 88,
+    "threshold": 0.24,
+    "rtx_antialiasing": 4,
+    "gravel_bounds_m": [
+      -14,
+      14,
+      -8,
+      13
+    ],
+    "aerosol": {
+      "sample_divisor": 1,
+      "parcel_sigma_m": [
+        0.064,
+        0.023,
+        0.095
+      ],
+      "parcel_optical_depth": 0.035,
+      "scatter_rgb": [
+        143,
+        95,
+        64
+      ],
+      "filaments": {
+        "length_m": 0.032,
+        "width_m": 0.004,
+        "peak_optical_depth": 0.062,
+        "size_contrast": true
+      },
+      "sky": {
+        "horizon_rgb": [
+          233,
+          186,
+          144
+        ],
+        "zenith_rgb": [
+          183,
+          132,
+          101
+        ]
+      },
+      "display_exposure": 1.04,
+      "display_saturation": 0.86
+    },
+    "cache_static_background": true,
+    "basalt_rocks": [
+      {
+        "shape": "shelter",
+        "xy_m": [
+          0.8,
+          1.5
+        ],
+        "size_m": [
+          1.4,
+          1.25,
+          1.3
+        ],
+        "yaw_deg": 26,
+        "scan_asset": "assets/mvp_scan_boulder/boulder_01_2k.usdc",
+        "scan_diffuse": "assets/mvp_scan_boulder/rock_dark_diffuse.jpg"
+      }
+    ]
+  },
+  "dust": {
+    "origin": [
+      5,
+      -1,
+      1.15
+    ],
+    "spread": [
+      6,
+      2.8,
+      1
+    ],
+    "capacity": 3000,
+    "radius": 0.013,
+    "color": [
+      174,
+      130,
+      95
+    ],
+    "opacity": 0.56
+  },
+  "dynamics": {
+    "air_density_kg_m3": 0.016,
+    "air_viscosity_pa_s": 1.2e-05,
+    "mean_free_path_m": 7e-06,
+    "particle_density_kg_m3": 2900,
+    "diameter_um": [
+      2,
+      22
+    ],
+    "gravity_m_s2": 3.71,
+    "domain_m": [
+      -14,
+      19,
+      -4,
+      4
+    ],
+    "loft_height_m": 2.5,
+    "max_step_s": 0.004166666666666667,
+    "initial_airborne_fraction": 0.5,
+    "field": {
+      "origin_xy_m": [
+        10,
+        0
+      ],
+      "decay_length_m": 40,
+      "floor_fraction": 0.65,
+      "shear_length_m": 0.25,
+      "shear_floor_fraction": 0.65,
+      "aloft_wind": {
+        "speed_m_s": 1.2,
+        "base_height_m": 0.9,
+        "transition_m": 2.3
+      },
+      "turbulence_m_s": 0.9,
+      "turbulence_length_m": 1.75,
+      "turbulence_period_s": 1.6,
+      "vortices": [],
+      "thermal_updrafts": [
+        {
+          "center_xy_m": [
+            -1,
+            3
+          ],
+          "radius_m": 4,
+          "height_m": 6,
+          "speed_m_s": 0.9
+        }
+      ],
+      "obstacles": [
+        {
+          "center_xy_m": [
+            0.8,
+            1.5
+          ],
+          "radius_m": 0.82,
+          "wake_length_m": 3.2,
+          "wake_deficit": 0.52,
+          "wake_mixing": 0.38
+        }
+      ],
+      "gust_fronts": [
+        {
+          "center_xy_m": [
+            13,
+            0
+          ],
+          "travel_speed_m_s": 5.3,
+          "along_sigma_m": 3.8,
+          "cross_sigma_m": 9,
+          "speed_boost_m_s": 0.6,
+          "updraft_m_s": 0.65,
+          "height_m": 5.5,
+          "return_flow_width_factor": 2.5,
+          "speed_height_m": 2.8
+        }
+      ],
+      "eddy_advection_fraction": 0.85,
+      "eddy_current_xy_m_s": [
+        -6.8,
+        0
+      ]
+    },
+    "entrainment": {
+      "reference_height_m": 1.5,
+      "reference_diameter_um": 8,
+      "size_exponent": 0,
+      "injection_height_m": 0.06,
+      "threshold_m_s": 14,
+      "rate_hz": 2,
+      "launch_speed_m_s": 0.35,
+      "threshold_spread_fraction": 0.18
+    },
+    "background_inflow": {
+      "fraction": 0.82,
+      "height_range_m": [
+        0.12,
+        3.2
+      ],
+      "boundary_strip_m": 0.25,
+      "initialize_across_domain": true,
+      "replace_deposition": true,
+      "ribbon_fraction": 0.6,
+      "ribbon_y_m": [
+        -4,
+        -1.8
+      ]
+    }
+  },
+  "save_rgb_frames": false,
+  "volume": {
+    "cell": 0.25,
+    "stride": 4,
+    "extinction": 0.37711301653460844,
+    "tilt": 0.235,
+    "ramp": 0.86,
+    "duration": 6,
+    "fraction": 0.68,
+    "structured": true,
+    "lo": [
+      -10,
+      -5.5,
+      -1
+    ],
+    "hi": [
+      10,
+      13,
+      6
+    ],
+    "diffusion": 0.012,
+    "onset": 0.92,
+    "front_profile": {
+      "center": 3.5,
+      "width": 1.6,
+      "inner_delay": 0.25,
+      "outer_delay": 0.39,
+      "gradient": 0.18,
+      "peak": 0.96,
+      "sigma": 0.48,
+      "tail": 0.65,
+      "amplitude": 1.45,
+      "bed_load": 0.5
+    }
+  },
+  "save_optical_depth": true,
+  "save_volume_every": 15
+}

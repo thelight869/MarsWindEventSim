@@ -79,6 +79,32 @@ class SpatialWind:
         amplitudes = np.cross(waves.T, rng.normal(size=(6, 3)))
         self.amplitudes = amplitudes * (self.gust / np.sqrt(np.sum(amplitudes**2) / 2))
 
+        # Optional band-limited velocity field for a fixed westward current.
+        # Each mode is transverse to its physical wave vector, so it adds no
+        # continuous-space divergence. No brightness or concentration modulation.
+        bands = config.get("turbulence_bands")
+        if bands is not None:
+            specs = np.asarray(bands, dtype=float)
+            if (specs.ndim != 2 or specs.shape[1] != 4 or not len(specs)
+                    or not np.isfinite(specs).all() or np.any(specs <= 0)):
+                raise ValueError("Expected positive [wavelength, stretch, period, energy] bands")
+            energy = specs[:,3].sum()
+            vectors, rates, coeffs = [], [], []
+            for length, stretch, period, weight in specs:
+                k = rng.normal(size=(4,3))
+                k /= np.linalg.norm(k,axis=1,keepdims=True)
+                k *= (2*np.pi/length)*rng.uniform(.85,1.15,(4,1))
+                k[:,0] /= stretch
+                polar = np.cross(k,rng.normal(size=(4,3)))
+                polar /= np.linalg.norm(polar,axis=1,keepdims=True)
+                vectors.append(k)
+                rates.append((2*np.pi/period)*rng.uniform(-1,1,4))
+                coeffs.append(polar*self.gust*np.sqrt(2*weight/(4*energy)))
+            self.waves = np.concatenate(vectors).T
+            self.omega = np.concatenate(rates)
+            self.phase = rng.uniform(0,2*np.pi,len(self.omega))
+            self.amplitudes = np.concatenate(coeffs)
+
     def sample(self, positions, time, speed, direction, ground=0.0):
         points = np.asarray(positions, dtype=float)
         angle = math.radians(direction)

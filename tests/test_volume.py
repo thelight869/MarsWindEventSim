@@ -63,3 +63,34 @@ class VolumeTests(unittest.TestCase):
         self.assertTrue((~a.open).any())
         self.assertEqual(a.c[~a.open].max(),0)
         self.assertLess(abs(a.c.sum()*a.h**3-a.added+a.lost)/a.added,1e-5)
+
+    def test_front_limits_and_gate(self):
+        profile=dict(center=0,width=1,inner_delay=0,outer_delay=0,gradient=0,
+                     peak=.5,sigma=.4,tail=1,amplitude=0)
+        with self.assertRaises(ValueError):
+            make(front_profile=dict(profile,width=0))
+        a=make(front_profile=profile,tilt=0)
+        b=make(tilt=0)
+        for t in [0,.5,1,4]:
+            a.time=b.time=t
+            np.testing.assert_allclose(a.supply(0,-1,1),b.supply(0,-1,1))
+        profile['amplitude']=2
+        a.time=b.time=.5
+        np.testing.assert_allclose(a.supply(0,-1,1),3*b.supply(0,-1,1))
+
+class FoldTests(unittest.TestCase):
+    def test_fold_inventory_and_motion(self):
+        a=make(fold_strength=.72)
+        a.c[a.open]=1
+        b=a.optical_field()
+        self.assertTrue((b>=0).all())
+        self.assertTrue(np.allclose(b.sum(),a.c.sum()))
+        self.assertTrue(np.array_equal(b,a.optical_field()))
+        a.travel[0]=1
+        self.assertFalse(np.allclose(b,a.optical_field()))
+        self.assertTrue(np.array_equal(a.c,a.open))
+
+    def test_fold_off(self):
+        a=make()
+        self.assertIs(a.optical_field(),a.c)
+        with self.assertRaises(ValueError):make(fold_strength=-1)

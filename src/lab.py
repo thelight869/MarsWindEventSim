@@ -45,7 +45,13 @@ class Lab:
         diagnostics = getattr(self.dust, "diagnostics", None)
         optics = getattr(self.renderer, "aerosol", None)
         if diagnostics is not None and optics is not None and optics.sky_diagnostics:
-            return {**diagnostics, **optics.sky_diagnostics}
+            extra = {}
+            if self.volume is not None and self.volume.bed_source:
+                v = self.volume
+                extra = dict(bed_emitted=v.bed_emitted, upstream=v.added-v.bed_emitted,
+                             wind_peak=float(v.ref_speed.max()), wind_mean=float(v.ref_speed.mean()),
+                             above_threshold=float(((v.excess>0)&v.erodible).mean()))
+            return {**diagnostics, **optics.sky_diagnostics, **extra}
         return diagnostics
 
     def _render(self, particles):
@@ -221,7 +227,14 @@ def batch(config, experiments, output, renderer_factory, backend, sensor_factory
     rover = getattr(renderer, "rover", None)
     summary = []
     try:
+        template = config
         for experiment in experiments:
+            config = template
+            if template.get("lateral_inlet"):
+                from .inlet import plan_inlet
+                if experiment.get("rover_schedule"):
+                    raise ValueError("Lateral inlet preflight requires a fixed camera")
+                config = plan_inlet(template,[item["direction"] for item in experiment["schedule"]])
             name = experiment["name"]
             if not name.replace("_", "").replace("-", "").isalnum():
                 raise ValueError(f"Invalid experiment name: {name!r}")
@@ -265,6 +278,12 @@ def batch(config, experiments, output, renderer_factory, backend, sensor_factory
                     threshold_rows.append((timestamp, len(reference_events), len(events)))
                 pose = renderer.rover_pose() if rover is not None else None
                 mounted = rover is not None and getattr(renderer, "aerosol", None) is not None
+                if lab.volume is not None and config.get("save_volume_every", 0) and index % config["save_volume_every"] == 0:
+                    grids = recording.path / "volume"
+                    grids.mkdir(exist_ok=True)
+                    np.savez_compressed(grids / f"{index:06d}.npz", extinction=lab.volume.c,
+                                         lower=lab.volume.lo, cell=lab.volume.h,
+                                         velocity=lab.volume.v.astype(np.float16))
                 if config.get("save_optical_depth"):
                     dest = recording.path / "optical_depth"
                     dest.mkdir(exist_ok=True)

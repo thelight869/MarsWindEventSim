@@ -2,6 +2,10 @@
 
 A virtual Mars windblown-dust laboratory for synchronized RGB and event-camera data. Run fixed-camera experiments, drive a Perseverance rover through a simulated dust field, or record datasets with camera poses and wind settings.
 
+## V9.7 research branch
+
+See the [Linux handoff and experiment guide](LINUX_V97.md) for the V9.2r reference, V9.7 grid experiments, required inputs and hardware constraints.
+
 ## V8.3 continuous 3D dust
 
 The fixed camera observes a moving dust front and individual particles. A finite-volume grid transports extinction through the wind field with diffusion, settling and obstacle masking. Both RGB and EVIS use the same depth-clipped optical thickness.

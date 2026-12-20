@@ -33,6 +33,7 @@ class AerosolOptics:
         self.tint = srgb_to_linear(np.asarray(config["scatter_rgb"], dtype=np.uint8))
         self.exposure = float(config.get("display_exposure", 1))
         self.saturation = float(config.get("display_saturation", 1))
+        self.scatter_loss = float(config.get("scatter_loss",0))
         self.volume = None
         self.radiance = None
         self.sky_background = None
@@ -137,8 +138,9 @@ class AerosolOptics:
             hdr[self.sky_mask] = self.sky_background[self.sky_mask] * self.radiance_scale
         if (len(particles) or self.volume is not None):
             alpha = self.opacity(particles, scales, depth, velocities)[..., None]
-            hdr = hdr + (self.radiance - hdr) * alpha
-            display = display + (self.tint - display) * alpha
+            light = np.exp(-self.scatter_loss*alpha**2) if self.scatter_loss else 1.
+            hdr = hdr + (light*self.radiance - hdr) * alpha
+            display = display + (light*self.tint - display) * alpha
         if self.sky_mask is not None:
             sky_alpha = alpha[..., 0][self.sky_mask] if (len(particles) or self.volume is not None) and np.any(self.sky_mask) else np.zeros(1)
             self.sky_diagnostics = {**self.sky_diagnostics, "sky_pixel_fraction": float(self.sky_mask.mean()),
