@@ -1,5 +1,15 @@
 # MarsWindEventSim
 
+## Linux GPU research branch — Far01 and PairWind
+
+Far01 uses ground sources beyond 20 m forward in the reference scene. Wind and pressure run at 240 Hz, transport and optics at 1920 Hz. The daily IEBCS threshold is ±0.10. See `far01_launch.sh`, `far01_run.py` and `iebcs_daily.py`.
+
+PairWind samples two wind probes at 0.30 m and 25 m forward (`pairwind.sh`, `probe_points.py`). `local_dust.py` samples local extinction in m⁻¹ from saved fields. Calibrated TSP mass sensing is pending.
+
+This source snapshot excludes external terrain, third-party environments, archived fields and rendered videos. Adapt environment paths and GPU selection before running. See [Linux baseline](LINUX_V97.md) for the earlier replay setup.
+
+## Project overview
+
 A virtual Mars windblown-dust laboratory for synchronized RGB and event-camera data. Run fixed-camera experiments, drive a Perseverance rover through a simulated dust field, or record datasets with camera poses and wind settings.
 
 ## V9.7 research branch
